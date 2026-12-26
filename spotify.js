@@ -1,6 +1,6 @@
 // Spotify: Anmeldung (PKCE) und Fernsteuerung der Spotify-App des Spielleiters. Premium nötig.
 // Client-ID hier eintragen oder in der App eingeben (sie ist nicht geheim).
-const SPOTIFY_ID = '';
+const SPOTIFY_ID = '252df569c7694fce9203e72abc12df00';
 const store = (k, v) => { try { return v === undefined ? JSON.parse(localStorage.getItem('pz-' + k)) : localStorage.setItem('pz-' + k, JSON.stringify(v)); } catch { return null; } };
 const clientId = () => SPOTIFY_ID || store('client') || '';
 const redirectUri = () => location.origin + location.pathname;
