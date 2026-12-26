@@ -65,6 +65,7 @@ function join(c, m) {
 }
 
 function start() {
+  if (!S.solo && !S.goal) S.goal = 8;
   S.turn = 0; S.winner = null; S.over = false; S.lives = 3; bag = [];
   S.players = S.players.filter(p => p.online);
   for (const p of S.players) { p.line = [draw()]; p.coins = 2; }
@@ -110,10 +111,11 @@ function act(id, m) {
   if (S.exact) p.coins++;
   S.hit = (i === 0 || p.line[i - 1].y <= y) && (i === p.line.length || y <= p.line[i].y);
   if (S.hit) p.line.splice(i, 0, S.song);
-  if (p.line.length >= S.goal) S.winner = id;
+  if (S.goal && p.line.length >= S.goal) S.winner = id;
   if (S.solo) {
     if (!S.hit && --S.lives <= 0) S.over = true;
-    store('best', Math.max(store('best') || 0, p.line.length));
+    const key = S.goal ? 'best' : 'best-endless';
+    store(key, Math.max(store(key) || 0, p.line.length));
   }
   S.phase = 'result';
   send();
@@ -201,7 +203,7 @@ function render() {
   const timeline = () => slot(p.line.length) + p.line.map((s, i) => card(s) + slot(i)).reverse().join('');
   const status = { load: 'Platte wird aufgelegt …', ready: mine ? 'Hör hin und tippe auf die passende Lücke.' : `${name} hört und überlegt.`, fail: esc(V.error) }[V.status];
   app.innerHTML = `
-    <p class="mute">Ziel: ${V.goal} Karten · ${V.solo ? `Leben: ${'♥'.repeat(V.lives) || '0'}` : `Raum ${code}`}</p>
+    <p class="mute">${V.goal ? `Ziel: ${V.goal} Karten` : `Unendlich · ${p.line.length} ${p.line.length === 1 ? 'Karte' : 'Karten'}`} · ${V.solo ? `Leben: ${'♥'.repeat(V.lives) || '0'}` : `Raum ${code}`}</p>
     <div class="panel center"><h2>${V.over ? `Vorbei – ${p.line.length} ${p.line.length === 1 ? 'Karte' : 'Karten'}` : V.winner ? (V.solo ? 'Geschafft!' : `${name} gewinnt!`) : mine ? 'Du bist dran' : `${name} ist dran`}</h2>
       ${V.phase === 'listen' ? `<div class="vinyl" aria-hidden="true"></div><p>${status}</p>`
       : `<p>${V.hit ? 'Richtig einsortiert!' : 'Leider daneben.'}</p><div class="year">${V.song.y}</div><p><b>${esc(V.song.t)}</b><br>${esc(V.song.a)}</p>${V.exact ? '<p>Jahr exakt getroffen: +1 Münze</p>' : ''}`}
@@ -240,8 +242,8 @@ const bindCats = () => on('[data-wide]', e => { S.wide = !!e.dataset.wide; store
 
 function lobby() {
   if (V.solo) {
-    app.innerHTML = `<h1>Plattenzeit</h1><p class="mute">Solo: 3 Leben. Deine Bestleistung: ${store('best') || 0} Karten.</p>
-      <div class="panel"><h3>So viele Karten sind das Ziel</h3><div class="row">${[5, 10, 15].map(n => `<button data-goal="${n}" class="${V.goal === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+    app.innerHTML = `<h1>Plattenzeit</h1><p class="mute">Solo: 3 Leben. Bestleistung unendlich: ${store('best-endless') || 0} Karten.</p>
+      <div class="panel"><h3>Ziel (∞ = bis die Leben weg sind)</h3><div class="row">${[5, 10, 15, 0].map(n => `<button data-goal="${n}" class="${V.goal === n ? 'on' : ''}">${n || '∞'}</button>`).join('')}</div></div>
       ${catPanel()}
       <button class="main" id="start" ${tooFew() ? 'disabled' : ''}>Spiel starten</button><button class="link" id="back">Zurück</button>`;
     on('[data-goal]', e => { S.goal = +e.dataset.goal; send(); });

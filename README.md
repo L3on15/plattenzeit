@@ -1,7 +1,7 @@
 # Plattenzeit
 Musik-Zeitstrahl-Spiel für mehrere Handys: Song hören und an die richtige Stelle im eigenen Zeitstrahl legen.
 
-Alleine spielbar (3 Leben) oder mit bis zu 12 Personen.
+Alleine spielbar (3 Leben, mit Ziel oder unendlich) oder mit bis zu 12 Personen.
 
 Songs aus einer Liste bekannter Hits oder aus dem ganzen Spotify-Katalog (mit Bekanntheits- und Jahresabgleich über MusicBrainz), nach Jahrzehnt und Genre wählbar. Wer das Erscheinungsjahr exakt tippt, bekommt eine Münze.
 
