@@ -17,7 +17,12 @@ async function spApi(path, method = 'GET', body) {
   if (!t) throw new Error('Spotify ist nicht verbunden.');
   if (Date.now() > t.exp) { await spToken({ grant_type: 'refresh_token', refresh_token: t.refresh }); t = store('token'); }
   const res = await fetch('https://api.spotify.com/v1' + path, { method, headers: { Authorization: 'Bearer ' + t.access }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000) });
-  if (!res.ok) throw new Error(res.status === 403 ? 'Spotify lehnt ab. Premium vorhanden und Konto freigeschaltet?' : `Spotify-Fehler ${res.status}`);
+  if (!res.ok) {
+    // Spotifys Begründung mit anzeigen (mal JSON, mal reiner Text)
+    let why = await res.text().catch(() => '');
+    try { why = JSON.parse(why).error.message; } catch {}
+    throw new Error(`Spotify-Fehler ${res.status}${why ? ': ' + why.slice(0, 160) : ''}`);
+  }
   return (res.headers.get('content-type') || '').includes('json') ? res.json() : null;
 }
 
@@ -45,7 +50,7 @@ async function spReturn() {
 
 async function spFind(song) {
   const clean = s => s.toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
-  const res = await spApi(`/search?type=track&limit=10&market=from_token&q=${encodeURIComponent(`${song.t} ${song.a}`)}`);
+  const res = await spApi(`/search?type=track&limit=10&q=${encodeURIComponent(`${song.t} ${song.a}`)}`);
   const who = clean(song.a.split(' feat')[0]), what = clean(song.t).slice(0, 8);
   const hit = res.tracks.items.find(r => clean(r.artists.map(a => a.name).join('')).includes(who) && clean(r.name).includes(what) && !/karaoke|tribute/i.test(r.album.name));
   if (!hit) throw new Error('Song nicht gefunden');
