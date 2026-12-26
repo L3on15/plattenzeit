@@ -194,10 +194,11 @@ function render() {
   if (pickTurn !== V.turn) { pick = null; yearGuess = ''; pickTurn = V.turn; }
   const p = V.players.find(x => x.id === V.active), mine = V.active === myId, name = esc(p.name);
   const open = mine && V.phase === 'listen' && V.status === 'ready';
-  // Die Liste ist intern aufsteigend, angezeigt wird sie umgekehrt: neu oben, alt unten
-  const where = i => { const old = p.line[i - 1]?.y, young = p.line[i]?.y; return young === undefined ? `neuer als ${old}` : old === undefined ? `älter als ${young}` : old === young ? `auch ${old}` : `zwischen ${old} und ${young}`; };
-  const slot = i => open ? `<button class="slot ${pick === i ? 'on' : ''}" data-slot="${i}">${pick === i ? 'Hierhin: ' : '+ '}${where(i)}</button>` : '';
+  // Die Liste ist intern aufsteigend, angezeigt wird sie umgekehrt: neu oben, alt unten.
+  // Lücke i liegt zwischen Karte i-1 (älter, darunter) und Karte i (neuer, darüber).
+  const slot = i => open ? `<button class="slot ${pick === i ? 'on' : ''}" data-slot="${i}">${pick === i ? '✓ Hierhin' : i === p.line.length ? '▲ Neuer' : i === 0 ? '▼ Älter' : 'Dazwischen'}</button>` : '';
   const card = s => `<div class="card ${s.t === V.song?.t ? 'new' : ''}"><b>${s.y}</b><span>${esc(s.t)}<small>${esc(s.a)}</small></span></div>`;
+  const timeline = () => slot(p.line.length) + p.line.map((s, i) => card(s) + slot(i)).reverse().join('');
   const status = { load: 'Platte wird aufgelegt …', ready: mine ? 'Hör hin und tippe auf die passende Lücke.' : `${name} hört und überlegt.`, fail: esc(V.error) }[V.status];
   app.innerHTML = `
     <p class="mute">Ziel: ${V.goal} Karten · ${V.solo ? `Leben: ${'♥'.repeat(V.lives) || '0'}` : `Raum ${code}`}</p>
@@ -205,7 +206,7 @@ function render() {
       ${V.phase === 'listen' ? `<div class="vinyl" aria-hidden="true"></div><p>${status}</p>`
       : `<p>${V.hit ? 'Richtig einsortiert!' : 'Leider daneben.'}</p><div class="year">${V.song.y}</div><p><b>${esc(V.song.t)}</b><br>${esc(V.song.a)}</p>${V.exact ? '<p>Jahr exakt getroffen: +1 Münze</p>' : ''}`}
       ${isHost && V.phase === 'listen' ? `<button class="hot" id="play" ${V.status === 'ready' ? '' : 'disabled'}>Song abspielen</button>` : ''}</div>
-    <div class="panel"><h3>${mine ? 'Dein Zeitstrahl' : `Zeitstrahl von ${name}`}</h3><p class="end">▲ Neuer</p>${slot(p.line.length)}${p.line.map((s, i) => slot(i) + card(s)).reverse().join('')}<p class="end">▼ Älter</p>
+    <div class="panel"><h3>${mine ? 'Dein Zeitstrahl' : `Zeitstrahl von ${name}`}</h3>${open ? '' : '<p class="mute">Oben neu, unten alt</p>'}${timeline()}
       ${open ? `<input id="year" inputmode="numeric" maxlength="4" placeholder="Jahr genau wissen? (+1 Münze)" value="${yearGuess}" autocomplete="off"><button class="main" id="ok" ${pick === null ? 'disabled' : ''}>Festlegen</button><button id="swap" ${p.coins ? '' : 'disabled'}>Anderer Song (1 Münze)</button>` : ''}</div>
     ${scores()}
     ${isHost ? `${V.phase === 'result' && !V.bonus && !V.winner && !V.over ? '<button id="bonus">Titel und Interpret gewusst: +1 Münze</button>' : ''}
