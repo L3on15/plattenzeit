@@ -189,7 +189,7 @@ function render() {
   const status = { load: 'Platte wird aufgelegt …', ready: mine ? 'Hör hin und tippe auf die passende Lücke.' : `${name} hört und überlegt.`, fail: esc(V.error) }[V.status];
   app.innerHTML = `
     <p class="mute">Ziel: ${V.goal} Karten · ${V.solo ? `Leben: ${'♥'.repeat(V.lives) || '0'}` : `Raum ${code}`}</p>
-    <div class="panel center"><h2>${V.over ? `Vorbei – ${p.line.length} Karten` : V.winner ? (V.solo ? 'Geschafft!' : `${name} gewinnt!`) : mine ? 'Du bist dran' : `${name} ist dran`}</h2>
+    <div class="panel center"><h2>${V.over ? `Vorbei – ${p.line.length} ${p.line.length === 1 ? 'Karte' : 'Karten'}` : V.winner ? (V.solo ? 'Geschafft!' : `${name} gewinnt!`) : mine ? 'Du bist dran' : `${name} ist dran`}</h2>
       ${V.phase === 'listen' ? `<div class="vinyl" aria-hidden="true"></div><p>${status}</p>`
       : `<p>${V.hit ? 'Richtig einsortiert!' : 'Leider daneben.'}</p><div class="year">${V.song.y}</div><p><b>${esc(V.song.t)}</b><br>${esc(V.song.a)}</p>`}
       ${isHost && V.phase === 'listen' ? `<button class="hot" id="play" ${V.status === 'ready' ? '' : 'disabled'}>Song abspielen</button>` : ''}</div>
