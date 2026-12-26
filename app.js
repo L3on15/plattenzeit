@@ -25,7 +25,7 @@ function host(name, tries = 0) {
   wait('Raum wird geöffnet …');
   peer = new Peer(PREFIX + code);
   peer.on('open', () => {
-    if (!S) S = { phase: 'lobby', goal: 8, cats: store('cats') || [], wide: store('wide') ?? true, turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
+    if (!S) S = { phase: 'lobby', goal: 8, cats: store('cats') || [], wide: store('katalog') ?? false, turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
     send();
   });
   peer.on('connection', c => {
@@ -47,7 +47,7 @@ function host(name, tries = 0) {
 // Alleine: kein Raum, 3 Leben
 function solo(name) {
   isHost = true; code = '';
-  S = { solo: true, phase: 'lobby', goal: 8, cats: store('cats') || [], wide: store('wide') ?? true, turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
+  S = { solo: true, phase: 'lobby', goal: 8, cats: store('cats') || [], wide: store('katalog') ?? false, turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
   send();
 }
 
@@ -86,7 +86,7 @@ async function nextSong(tries = 0) {
   Object.assign(S, { song, uri: null, status: 'load', error: '' });
   send();
   try {
-    song ||= await randomSong(S.cats, new Set(S.players.flatMap(p => p.line.map(x => x.t)).concat(S.played ||= [])));
+    song ||= await randomSong(S.cats, new Set(S.players.flatMap(p => p.line.map(x => x.t)).concat(S.played ||= []))) || draw();
     const uri = song.uri || await spFind(song);
     if (S.job !== job) return;
     S.played?.push(song.t);
@@ -224,14 +224,14 @@ function render() {
 const MIN_SONGS = 12;
 const catPanel = () => {
   const n = songPool(V.cats).length, chip = ([id, label]) => `<button data-cat="${id}" class="${V.cats.includes(id) ? 'on' : ''}">${label}</button>`;
-  return `<div class="panel"><h3>Musik</h3><div class="row"><button data-wide="1" class="${V.wide ? 'on' : ''}">Ganz Spotify</button><button data-wide="" class="${V.wide ? '' : 'on'}">Feste Liste</button></div>
+  return `<div class="panel"><h3>Musik</h3><div class="row"><button data-wide="" class="${V.wide ? '' : 'on'}">Bekannte Hits</button><button data-wide="1" class="${V.wide ? 'on' : ''}">Ganz Spotify</button></div>
     <p class="mute">Nichts gewählt = alles.</p>
     <div class="chips">${Object.entries(DECADES).map(([k, v]) => chip([k, v[0]])).join('')}</div>
     <div class="chips">${Object.entries(GENRES).map(chip).join('')}</div>
     ${V.wide ? '' : `<p class="mute">${n} Songs${n < MIN_SONGS ? ' – zu wenige, bitte mehr auswählen' : ''}</p>`}</div>`;
 };
 const tooFew = () => !V.wide && songPool(V.cats).length < MIN_SONGS;
-const bindCats = () => on('[data-wide]', e => { S.wide = !!e.dataset.wide; store('wide', S.wide); send(); }) || on('[data-cat]', e => {
+const bindCats = () => on('[data-wide]', e => { S.wide = !!e.dataset.wide; store('katalog', S.wide); send(); }) || on('[data-cat]', e => {
   const c = e.dataset.cat;
   S.cats = S.cats.includes(c) ? S.cats.filter(x => x !== c) : [...S.cats, c];
   store('cats', S.cats); send();

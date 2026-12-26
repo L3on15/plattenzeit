@@ -1,11 +1,14 @@
 // Jahr|Interpret|Titel|Genre (p Pop, r Rock, h Hip-Hop, d Dance & Disco; g = deutschsprachig)
 const SONGS = `
 1958|Chuck Berry|Johnny B. Goode|r
+1960|Elvis Presley|It's Now or Never|p
 1961|Ben E. King|Stand by Me|p
 1963|The Ronettes|Be My Baby|p
 1964|The Kinks|You Really Got Me|r
+1964|Roy Orbison|Oh, Pretty Woman|r
 1965|The Rolling Stones|Satisfaction|r
 1965|The Who|My Generation|r
+1965|The Beatles|Yesterday|p
 1966|The Beach Boys|Good Vibrations|p
 1967|Louis Armstrong|What a Wonderful World|p
 1967|The Doors|Light My Fire|r
@@ -16,59 +19,82 @@ const SONGS = `
 1969|Creedence Clearwater Revival|Bad Moon Rising|r
 1970|The Jackson 5|I Want You Back|p
 1970|Black Sabbath|Paranoid|r
+1970|Simon & Garfunkel|Bridge over Troubled Water|p
 1971|John Lennon|Imagine|p
 1971|Led Zeppelin|Black Dog|r
+1971|The Rolling Stones|Brown Sugar|r
 1972|Stevie Wonder|Superstition|p
 1972|Deep Purple|Smoke on the Water|r
 1973|Roy Black|Schön ist es auf der Welt zu sein|pg
+1973|ABBA|Ring Ring|p
 1974|ABBA|Waterloo|p
+1974|Lynyrd Skynyrd|Sweet Home Alabama|r
 1975|Queen|Bohemian Rhapsody|r
 1975|Udo Jürgens|Griechischer Wein|pg
 1976|Boney M.|Daddy Cool|d
 1976|Eagles|Hotel California|r
+1976|ABBA|Dancing Queen|p
 1977|Bee Gees|Stayin' Alive|d
 1977|Donna Summer|I Feel Love|d
+1977|Queen|We Will Rock You|r
 1978|Village People|Y.M.C.A.|d
 1978|Chic|Le Freak|d
+1978|Gloria Gaynor|I Will Survive|d
+1978|Earth, Wind & Fire|September|d
 1979|Michael Jackson|Don't Stop 'Til You Get Enough|d
 1979|Sugarhill Gang|Rapper's Delight|h
 1979|Pink Floyd|Another Brick in the Wall|r
+1979|Queen|Don't Stop Me Now|r
 1980|AC/DC|Back in Black|r
+1980|Kool & The Gang|Celebration|d
 1981|Soft Cell|Tainted Love|p
 1981|Trio|Da Da Da|pg
+1981|Journey|Don't Stop Believin'|r
 1982|Nena|99 Luftballons|pg
 1982|Toto|Africa|r
 1982|Survivor|Eye of the Tiger|r
 1982|Grandmaster Flash|The Message|h
+1982|Michael Jackson|Billie Jean|p
 1983|The Police|Every Breath You Take|r
 1983|Eurythmics|Sweet Dreams|p
 1983|Peter Schilling|Major Tom|pg
+1983|Cyndi Lauper|Girls Just Want to Have Fun|p
 1984|Wham!|Last Christmas|p
 1984|Alphaville|Forever Young|p
 1984|Herbert Grönemeyer|Männer|pg
+1984|Bruce Springsteen|Dancing in the Dark|r
+1984|Tina Turner|What's Love Got to Do with It|p
 1985|a-ha|Take On Me|p
 1985|Falco|Rock Me Amadeus|pg
+1985|Tears For Fears|Everybody Wants to Rule the World|p
 1986|Europe|The Final Countdown|r
 1986|Run-DMC|Walk This Way|h
 1986|Bon Jovi|Livin' on a Prayer|r
+1986|Falco|Jeanny|pg
 1987|Rick Astley|Never Gonna Give You Up|p
 1987|Whitney Houston|I Wanna Dance with Somebody|d
 1987|Guns N' Roses|Sweet Child O' Mine|r
 1988|Bobby McFerrin|Don't Worry Be Happy|p
+1988|Die Ärzte|Westerland|rg
 1989|Madonna|Like a Prayer|p
 1989|Technotronic|Pump Up the Jam|d
+1989|Roxette|The Look|p
 1990|Vanilla Ice|Ice Ice Baby|h
 1990|MC Hammer|U Can't Touch This|h
 1990|Matthias Reim|Verdammt, ich lieb' dich|pg
 1990|Snap!|The Power|d
+1990|Scorpions|Wind of Change|r
 1991|Nirvana|Smells Like Teen Spirit|r
 1991|Metallica|Enter Sandman|r
+1991|R.E.M.|Losing My Religion|r
 1992|Die Fantastischen Vier|Die da|hg
 1992|House of Pain|Jump Around|h
 1992|Snap!|Rhythm Is a Dancer|d
+1992|Whitney Houston|I Will Always Love You|p
 1993|Haddaway|What Is Love|d
 1993|4 Non Blondes|What's Up|r
 1993|Die Prinzen|Alles nur geklaut|pg
+1993|Ace of Base|All That She Wants|p
 1994|Mariah Carey|All I Want for Christmas Is You|p
 1994|The Cranberries|Zombie|r
 1994|Warren G|Regulate|h
@@ -80,89 +106,120 @@ const SONGS = `
 1996|Los Del Rio|Macarena|d
 1996|Fugees|Killing Me Softly With His Song|h
 1996|Tic Tac Toe|Verpiss dich|pg
+1996|Backstreet Boys|Everybody|p
+1996|No Doubt|Don't Speak|r
 1997|Aqua|Barbie Girl|p
 1997|Blur|Song 2|r
 1997|Will Smith|Men In Black|h
+1997|Elton John|Candle in the Wind|p
+1997|The Verve|Bitter Sweet Symphony|r
 1998|Cher|Believe|d
 1998|The Offspring|Pretty Fly|r
+1998|Britney Spears|...Baby One More Time|p
 1999|Lou Bega|Mambo No. 5|p
 1999|Eiffel 65|Blue|d
 1999|Eminem|My Name Is|h
 1999|Red Hot Chili Peppers|Californication|r
 1999|Absolute Beginner|Liebes Lied|hg
+1999|Santana|Smooth|r
+1999|Christina Aguilera|Genie in a Bottle|p
 2000|Anton feat. DJ Ötzi|Anton aus Tirol|pg
 2000|Britney Spears|Oops!... I Did It Again|p
 2000|OutKast|Ms. Jackson|h
 2000|Linkin Park|In the End|r
+2000|Bon Jovi|It's My Life|r
 2001|Kylie Minogue|Can't Get You Out of My Head|d
 2001|Daft Punk|One More Time|d
+2001|Shakira|Whenever, Wherever|p
 2002|Eminem|Lose Yourself|h
 2002|Nelly|Hot In Herre|h
 2002|Herbert Grönemeyer|Mensch|pg
+2002|Avril Lavigne|Complicated|r
 2003|OutKast|Hey Ya!|p
 2003|The White Stripes|Seven Nation Army|r
 2003|50 Cent|In da Club|h
 2003|Wir sind Helden|Denkmal|rg
+2003|Beyoncé|Crazy in Love|p
 2004|Juli|Perfekte Welle|rg
 2004|Green Day|American Idiot|r
 2004|Snoop Dogg|Drop It Like It's Hot|h
 2004|Usher|Yeah!|h
+2004|O-Zone|Dragostea din tei|d
 2005|Tokio Hotel|Durch den Monsun|rg
 2005|Gorillaz|Feel Good Inc.|h
 2005|The Killers|Mr. Brightside|r
+2005|Gorillaz|DARE|d
 2006|Gnarls Barkley|Crazy|p
 2006|Sportfreunde Stiller|54, 74, 90, 2006|rg
+2006|Shakira|Hips Don't Lie|p
 2007|Rihanna|Umbrella|p
 2007|Kanye West|Stronger|h
+2007|Timbaland|Apologize|p
 2008|Peter Fox|Haus am See|hg
 2008|Katy Perry|I Kissed a Girl|p
 2008|Kings of Leon|Sex on Fire|r
+2008|Coldplay|Viva la Vida|r
 2009|The Black Eyed Peas|I Gotta Feeling|d
 2009|Lady Gaga|Poker Face|p
 2009|Jay-Z|Empire State Of Mind|h
 2010|Lena|Satellite|p
 2010|Yolanda Be Cool|We No Speak Americano|d
 2010|Unheilig|Geboren um zu leben|rg
+2010|Shakira|Waka Waka|p
 2011|Adele|Rolling in the Deep|p
 2011|Avicii|Levels|d
 2011|Foo Fighters|Walk|r
 2011|Casper|So perfekt|hg
+2011|LMFAO|Party Rock Anthem|d
+2011|Gotye|Somebody That I Used to Know|p
 2012|PSY|Gangnam Style|p
 2012|Macklemore|Thrift Shop|h
 2012|Die Toten Hosen|Tage wie diese|rg
 2012|Cro|Easy|hg
+2012|Carly Rae Jepsen|Call Me Maybe|p
 2013|Pharrell Williams|Happy|p
 2013|Helene Fischer|Atemlos durch die Nacht|pg
 2013|Arctic Monkeys|Do I Wanna Know?|r
 2013|Avicii|Wake Me Up|d
+2013|Passenger|Let Her Go|p
 2014|Mark Ronson|Uptown Funk|p
 2014|Mark Forster|Au revoir|pg
+2014|Taylor Swift|Shake It Off|p
 2015|Namika|Lieblingsmensch|pg
 2015|Major Lazer|Lean On|d
 2015|Twenty One Pilots|Stressed Out|r
+2015|Adele|Hello|p
+2015|Justin Bieber|Sorry|p
 2016|The Chainsmokers|Closer|d
 2016|Drake|One Dance|h
 2016|AnnenMayKantereit|Pocahontas|rg
+2016|Sia|Cheap Thrills|p
 2017|Ed Sheeran|Shape of You|p
 2017|Kendrick Lamar|HUMBLE.|h
 2017|Imagine Dragons|Believer|r
 2017|Luis Fonsi|Despacito|p
+2017|Camila Cabello|Havana|p
 2018|Lady Gaga|Shallow|p
 2018|Travis Scott|SICKO MODE|h
 2018|Capital Bra|One Night Stand|hg
+2018|Post Malone|Better Now|h
 2019|The Weeknd|Blinding Lights|p
 2019|Apache 207|Roller|hg
 2019|Tones And I|Dance Monkey|d
 2019|Lil Nas X|Old Town Road|h
+2019|Billie Eilish|bad guy|p
 2020|Dua Lipa|Levitating|d
 2020|Cardi B|WAP|h
 2020|Måneskin|Zitti e buoni|r
+2020|Master KG|Jerusalema|d
 2021|The Kid LAROI|Stay|p
 2021|Olivia Rodrigo|good 4 u|r
 2021|Lil Nas X|INDUSTRY BABY|h
+2021|Ed Sheeran|Bad Habits|p
 2022|Harry Styles|As It Was|p
 2022|Nina Chuba|Wildberry Lillet|hg
 2022|David Guetta|I'm Good|d
+2022|Lizzo|About Damn Time|d
 2023|Miley Cyrus|Flowers|p
 2023|Udo Lindenberg|Komet|pg
 2023|Doja Cat|Paint The Town Red|h

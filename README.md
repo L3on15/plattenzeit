@@ -3,7 +3,7 @@ Musik-Zeitstrahl-Spiel für mehrere Handys: Song hören und an die richtige Stel
 
 Alleine spielbar (3 Leben) oder mit bis zu 12 Personen.
 
-Songs aus dem ganzen Spotify-Katalog (Jahr wird mit MusicBrainz abgeglichen) oder aus der festen Liste, nach Jahrzehnt und Genre wählbar. Wer das Erscheinungsjahr exakt tippt, bekommt eine Münze.
+Songs aus einer Liste bekannter Hits oder aus dem ganzen Spotify-Katalog (mit Bekanntheits- und Jahresabgleich über MusicBrainz), nach Jahrzehnt und Genre wählbar. Wer das Erscheinungsjahr exakt tippt, bekommt eine Münze.
 
 ## Einrichten (nur der Spielleiter, Spotify Premium nötig)
 1. Auf https://developer.spotify.com/dashboard eine App mit „Web API“ anlegen.
