@@ -194,7 +194,9 @@ function render() {
   if (pickTurn !== V.turn) { pick = null; yearGuess = ''; pickTurn = V.turn; }
   const p = V.players.find(x => x.id === V.active), mine = V.active === myId, name = esc(p.name);
   const open = mine && V.phase === 'listen' && V.status === 'ready';
-  const slot = i => open ? `<button class="slot ${pick === i ? 'on' : ''}" data-slot="${i}">${pick === i ? 'Hierhin' : '+'}</button>` : '';
+  // Die Liste ist intern aufsteigend, angezeigt wird sie umgekehrt: neu oben, alt unten
+  const where = i => { const old = p.line[i - 1]?.y, young = p.line[i]?.y; return young === undefined ? `neuer als ${old}` : old === undefined ? `älter als ${young}` : `zwischen ${old} und ${young}`; };
+  const slot = i => open ? `<button class="slot ${pick === i ? 'on' : ''}" data-slot="${i}">${pick === i ? 'Hierhin: ' : '+ '}${where(i)}</button>` : '';
   const card = s => `<div class="card ${s.t === V.song?.t ? 'new' : ''}"><b>${s.y}</b><span>${esc(s.t)}<small>${esc(s.a)}</small></span></div>`;
   const status = { load: 'Platte wird aufgelegt …', ready: mine ? 'Hör hin und tippe auf die passende Lücke.' : `${name} hört und überlegt.`, fail: esc(V.error) }[V.status];
   app.innerHTML = `
@@ -203,7 +205,7 @@ function render() {
       ${V.phase === 'listen' ? `<div class="vinyl" aria-hidden="true"></div><p>${status}</p>`
       : `<p>${V.hit ? 'Richtig einsortiert!' : 'Leider daneben.'}</p><div class="year">${V.song.y}</div><p><b>${esc(V.song.t)}</b><br>${esc(V.song.a)}</p>${V.exact ? '<p>Jahr exakt getroffen: +1 Münze</p>' : ''}`}
       ${isHost && V.phase === 'listen' ? `<button class="hot" id="play" ${V.status === 'ready' ? '' : 'disabled'}>Song abspielen</button>` : ''}</div>
-    <div class="panel"><h3>${mine ? 'Dein Zeitstrahl' : `Zeitstrahl von ${name}`} · früh → spät</h3>${p.line.map((s, i) => slot(i) + card(s)).join('')}${slot(p.line.length)}
+    <div class="panel"><h3>${mine ? 'Dein Zeitstrahl' : `Zeitstrahl von ${name}`}</h3><p class="end">▲ Neuer</p>${slot(p.line.length)}${p.line.map((s, i) => slot(i) + card(s)).reverse().join('')}<p class="end">▼ Älter</p>
       ${open ? `<input id="year" inputmode="numeric" maxlength="4" placeholder="Jahr genau wissen? (+1 Münze)" value="${yearGuess}" autocomplete="off"><button class="main" id="ok" ${pick === null ? 'disabled' : ''}>Festlegen</button><button id="swap" ${p.coins ? '' : 'disabled'}>Anderer Song (1 Münze)</button>` : ''}</div>
     ${scores()}
     ${isHost ? `${V.phase === 'result' && !V.bonus && !V.winner && !V.over ? '<button id="bonus">Titel und Interpret gewusst: +1 Münze</button>' : ''}
