@@ -29,3 +29,4 @@ input:focus{outline:none;border-color:var(--lime)}
 .slot.on{border:2px solid var(--lime);color:var(--lime)}
 @media (prefers-reduced-motion:reduce){.vinyl{animation:none}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{width:auto;padding:10px 14px}.chips button.on{background:var(--lime);color:#17210a}
+.players button.small{width:auto;padding:4px 12px}
