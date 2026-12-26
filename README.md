@@ -3,6 +3,8 @@ Musik-Zeitstrahl-Spiel für mehrere Handys: Song hören und an die richtige Stel
 
 Alleine spielbar (3 Leben) oder mit bis zu 12 Personen.
 
+Musik nach Jahrzehnt und Genre wählbar. Wer das Erscheinungsjahr exakt tippt, bekommt eine Münze.
+
 ## Einrichten (nur der Spielleiter, Spotify Premium nötig)
 1. Auf https://developer.spotify.com/dashboard eine App mit „Web API“ anlegen.
 2. Als Redirect-URI die Adresse eintragen, die auf der Startseite angezeigt wird.

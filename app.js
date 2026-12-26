@@ -6,9 +6,14 @@ const on = (sel, fn) => app.querySelectorAll(sel).forEach(e => e.addEventListene
 const myId = sessionStorage.pzId ||= Math.random().toString(36).slice(2, 10);
 const invited = (new URLSearchParams(location.search).get('raum') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 
-let peer, conn, isHost = false, code = '', S = null, V = null, pick = null, pickTurn = 0, notice = '', bag = [];
+let yearGuess = '', peer, conn, isHost = false, code = '', S = null, V = null, pick = null, pickTurn = 0, notice = '', bag = [];
+// Zieht aus der gewählten Kategorie, möglichst keinen Song, der schon in einem Zeitstrahl liegt
 const draw = () => {
-  if (!bag.length) bag = SONGS.map(s => [Math.random(), s]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  if (!bag.length) {
+    const pool = songPool(S.cats || []), used = new Set(S.players.flatMap(p => (p.line || []).map(x => x.t)));
+    const fresh = pool.filter(x => !used.has(x.t));
+    bag = (fresh.length ? fresh : pool).map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  }
   return bag.pop();
 };
 const player = id => S.players.find(p => p.id === id);
@@ -20,7 +25,7 @@ function host(name, tries = 0) {
   wait('Raum wird geöffnet …');
   peer = new Peer(PREFIX + code);
   peer.on('open', () => {
-    if (!S) S = { phase: 'lobby', goal: 8, turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
+    if (!S) S = { phase: 'lobby', goal: 8, cats: store('cats') || [], turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
     send();
   });
   peer.on('connection', c => {
@@ -42,7 +47,7 @@ function host(name, tries = 0) {
 // Alleine: kein Raum, 3 Leben
 function solo(name) {
   isHost = true; code = '';
-  S = { solo: true, phase: 'lobby', goal: 8, turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
+  S = { solo: true, phase: 'lobby', goal: 8, cats: store('cats') || [], turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
   send();
 }
 
@@ -60,7 +65,7 @@ function join(c, m) {
 }
 
 function start() {
-  S.turn = 0; S.winner = null; S.over = false; S.lives = 3;
+  S.turn = 0; S.winner = null; S.over = false; S.lives = 3; bag = [];
   S.players = S.players.filter(p => p.online);
   for (const p of S.players) { p.line = [draw()]; p.coins = 2; }
   S.active = null;
@@ -98,6 +103,8 @@ function act(id, m) {
   if (m.t === 'swap' && p.coins > 0) { p.coins--; return nextSong(); }
   if (m.t !== 'place') return;
   const i = Math.max(0, Math.min(p.line.length, m.i | 0)), y = S.song.y;
+  S.exact = m.year === y;
+  if (S.exact) p.coins++;
   S.hit = (i === 0 || p.line[i - 1].y <= y) && (i === p.line.length || y <= p.line[i].y);
   if (S.hit) p.line.splice(i, 0, S.song);
   if (p.line.length >= S.goal) S.winner = id;
@@ -111,8 +118,8 @@ function act(id, m) {
 
 // Titel und Jahr verlassen das Spielleiter-Handy erst bei der Auflösung
 function send() {
-  const { solo, lives, over, phase, goal, turn, active, status, error, hit, bonus, winner } = S;
-  const view = { solo, lives, over, phase, goal, turn, active, status, error, hit, bonus, winner, song: phase === 'result' ? S.song : null,
+  const { cats, exact, solo, lives, over, phase, goal, turn, active, status, error, hit, bonus, winner } = S;
+  const view = { cats, exact, solo, lives, over, phase, goal, turn, active, status, error, hit, bonus, winner, song: phase === 'result' ? S.song : null,
     players: S.players.map(({ id, name, online, line, coins }) => ({ id, name, online, line, coins })) };
   for (const p of S.players) if (p.conn?.open && p.online) p.conn.send({ t: 'state', v: view });
   V = view; render();
@@ -181,7 +188,7 @@ const scores = () => `<div class="panel"><h3>Dabei (${V.players.length})</h3><ul
 
 function render() {
   if (V.phase === 'lobby') return lobby();
-  if (pickTurn !== V.turn) { pick = null; pickTurn = V.turn; }
+  if (pickTurn !== V.turn) { pick = null; yearGuess = ''; pickTurn = V.turn; }
   const p = V.players.find(x => x.id === V.active), mine = V.active === myId, name = esc(p.name);
   const open = mine && V.phase === 'listen' && V.status === 'ready';
   const slot = i => open ? `<button class="slot ${pick === i ? 'on' : ''}" data-slot="${i}">${pick === i ? 'Hierhin' : '+'}</button>` : '';
@@ -191,16 +198,17 @@ function render() {
     <p class="mute">Ziel: ${V.goal} Karten · ${V.solo ? `Leben: ${'♥'.repeat(V.lives) || '0'}` : `Raum ${code}`}</p>
     <div class="panel center"><h2>${V.over ? `Vorbei – ${p.line.length} ${p.line.length === 1 ? 'Karte' : 'Karten'}` : V.winner ? (V.solo ? 'Geschafft!' : `${name} gewinnt!`) : mine ? 'Du bist dran' : `${name} ist dran`}</h2>
       ${V.phase === 'listen' ? `<div class="vinyl" aria-hidden="true"></div><p>${status}</p>`
-      : `<p>${V.hit ? 'Richtig einsortiert!' : 'Leider daneben.'}</p><div class="year">${V.song.y}</div><p><b>${esc(V.song.t)}</b><br>${esc(V.song.a)}</p>`}
+      : `<p>${V.hit ? 'Richtig einsortiert!' : 'Leider daneben.'}</p><div class="year">${V.song.y}</div><p><b>${esc(V.song.t)}</b><br>${esc(V.song.a)}</p>${V.exact ? '<p>Jahr exakt getroffen: +1 Münze</p>' : ''}`}
       ${isHost && V.phase === 'listen' ? `<button class="hot" id="play" ${V.status === 'ready' ? '' : 'disabled'}>Song abspielen</button>` : ''}</div>
     <div class="panel"><h3>${mine ? 'Dein Zeitstrahl' : `Zeitstrahl von ${name}`} · früh → spät</h3>${p.line.map((s, i) => slot(i) + card(s)).join('')}${slot(p.line.length)}
-      ${open ? `<button class="main" id="ok" ${pick === null ? 'disabled' : ''}>Festlegen</button><button id="swap" ${p.coins ? '' : 'disabled'}>Anderer Song (1 Münze)</button>` : ''}</div>
+      ${open ? `<input id="year" inputmode="numeric" maxlength="4" placeholder="Jahr genau wissen? (+1 Münze)" value="${yearGuess}" autocomplete="off"><button class="main" id="ok" ${pick === null ? 'disabled' : ''}>Festlegen</button><button id="swap" ${p.coins ? '' : 'disabled'}>Anderer Song (1 Münze)</button>` : ''}</div>
     ${scores()}
     ${isHost ? `${V.phase === 'result' && !V.bonus && !V.winner && !V.over ? '<button id="bonus">Titel und Interpret gewusst: +1 Münze</button>' : ''}
       ${V.winner || V.over ? '<button class="main" id="end">Nochmal spielen</button>'
       : `${V.solo && V.phase !== 'result' && V.status !== 'fail' ? '' : `<button class="${V.phase === 'result' ? 'main' : ''}" id="next">${V.phase === 'result' ? 'Nächster Zug' : 'Anderer Versuch'}</button>`}<button class="link" id="end">Spiel beenden</button>`}` : ''}`;
   on('[data-slot]', e => { pick = +e.dataset.slot; render(); });
-  on('#ok', () => input({ t: 'place', i: pick }));
+  on('#ok', () => input({ t: 'place', i: pick, year: +yearGuess }));
+  document.getElementById('year')?.addEventListener('input', e => { yearGuess = e.target.value = e.target.value.replace(/\D/g, ''); });
   on('#swap', () => input({ t: 'swap' }));
   on('#play', e => spPlay(S.uri).then(() => e.textContent = 'Nochmal von vorn', x => alert(x.message)));
   on('#bonus', () => { S.bonus = true; player(S.active).coins++; send(); });
@@ -208,14 +216,30 @@ function render() {
   on('#end', () => { if (!V.winner && !V.over && !confirm('Spiel wirklich beenden?')) return; spPause(); S.job++; S.phase = 'lobby'; S.winner = null; send(); });
 }
 
+const MIN_SONGS = 12;
+const catPanel = () => {
+  const n = songPool(V.cats).length, chip = ([id, label]) => `<button data-cat="${id}" class="${V.cats.includes(id) ? 'on' : ''}">${label}</button>`;
+  return `<div class="panel"><h3>Musik</h3><p class="mute">Nichts gewählt = alles.</p>
+    <div class="chips">${Object.entries(DECADES).map(([k, v]) => chip([k, v[0]])).join('')}</div>
+    <div class="chips">${Object.entries(GENRES).map(chip).join('')}</div>
+    <p class="mute">${n} Songs${n < MIN_SONGS ? ' – zu wenige, bitte mehr auswählen' : ''}</p></div>`;
+};
+const bindCats = () => on('[data-cat]', e => {
+  const c = e.dataset.cat;
+  S.cats = S.cats.includes(c) ? S.cats.filter(x => x !== c) : [...S.cats, c];
+  store('cats', S.cats); send();
+});
+
 function lobby() {
   if (V.solo) {
     app.innerHTML = `<h1>Plattenzeit</h1><p class="mute">Solo: 3 Leben. Deine Bestleistung: ${store('best') || 0} Karten.</p>
       <div class="panel"><h3>So viele Karten sind das Ziel</h3><div class="row">${[5, 10, 15].map(n => `<button data-goal="${n}" class="${V.goal === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
-      <button class="main" id="start">Spiel starten</button><button class="link" id="back">Zurück</button>`;
+      ${catPanel()}
+      <button class="main" id="start" ${songPool(V.cats).length < MIN_SONGS ? 'disabled' : ''}>Spiel starten</button><button class="link" id="back">Zurück</button>`;
     on('[data-goal]', e => { S.goal = +e.dataset.goal; send(); });
     on('#start', start);
     on('#back', () => home());
+    bindCats();
     return;
   }
   const url = `${redirectUri()}?raum=${code}`;
@@ -224,11 +248,13 @@ function lobby() {
   app.innerHTML = `<h1>Plattenzeit</h1><div class="panel center"><div class="code">${code}</div>${invite || '<p class="mute">Du bist dabei. Gleich geht’s los.</p>'}</div>
     ${scores()}
     ${isHost ? `<div class="panel"><h3>Wer zuerst so viele Karten hat, gewinnt</h3><div class="row">${[5, 8, 10].map(n => `<button data-goal="${n}" class="${V.goal === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
-      <button class="main" id="start" ${V.players.length < 2 ? 'disabled' : ''}>${V.players.length < 2 ? 'Warte auf Mitspieler …' : 'Spiel starten'}</button>
+      ${catPanel()}
+      <button class="main" id="start" ${V.players.length < 2 || songPool(V.cats).length < MIN_SONGS ? 'disabled' : ''}>${V.players.length < 2 ? 'Warte auf Mitspieler …' : 'Spiel starten'}</button>
       ${V.players.length < 2 ? '<button class="hot" id="alone">Alleine spielen</button>' : ''}
       <button class="link" id="leave">Zurück zur Startseite</button>
       <p class="mute center">Lass diese Seite offen. Die Musik läuft über deine Spotify-App.</p>` : ''}`;
   on('[data-goal]', e => { S.goal = +e.dataset.goal; send(); });
+  bindCats();
   on('#start', start);
   on('#alone', () => { const n = V.players[0].name; home(); solo(n); });
   on('#leave', () => { if (V.players.length < 2 || confirm('Raum wirklich schließen?')) home(); });

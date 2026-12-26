@@ -1,73 +1,180 @@
-// Jahr|Interpret|Titel
+// Jahr|Interpret|Titel|Genre (p Pop, r Rock, h Hip-Hop, d Dance & Disco; g = deutschsprachig)
 const SONGS = `
-1958|Chuck Berry|Johnny B. Goode
-1961|Ben E. King|Stand by Me
-1963|The Ronettes|Be My Baby
-1965|The Rolling Stones|Satisfaction
-1966|The Beach Boys|Good Vibrations
-1967|Louis Armstrong|What a Wonderful World
-1968|The Beatles|Hey Jude
-1969|David Bowie|Space Oddity
-1970|The Jackson 5|I Want You Back
-1971|John Lennon|Imagine
-1972|Stevie Wonder|Superstition
-1973|Roy Black|Schön ist es auf der Welt zu sein
-1974|ABBA|Waterloo
-1975|Queen|Bohemian Rhapsody
-1976|Boney M.|Daddy Cool
-1977|Bee Gees|Stayin' Alive
-1978|Village People|Y.M.C.A.
-1979|Michael Jackson|Don't Stop 'Til You Get Enough
-1980|AC/DC|Back in Black
-1981|Soft Cell|Tainted Love
-1982|Nena|99 Luftballons
-1982|Toto|Africa
-1983|The Police|Every Breath You Take
-1984|Wham!|Last Christmas
-1984|Alphaville|Forever Young
-1985|a-ha|Take On Me
-1986|Europe|The Final Countdown
-1987|Rick Astley|Never Gonna Give You Up
-1987|Whitney Houston|I Wanna Dance with Somebody
-1988|Bobby McFerrin|Don't Worry Be Happy
-1989|Madonna|Like a Prayer
-1990|Vanilla Ice|Ice Ice Baby
-1990|Matthias Reim|Verdammt, ich lieb' dich
-1991|Nirvana|Smells Like Teen Spirit
-1992|Die Fantastischen Vier|Die da
-1993|Haddaway|What Is Love
-1994|Mariah Carey|All I Want for Christmas Is You
-1995|Coolio|Gangsta's Paradise
-1996|Spice Girls|Wannabe
-1996|Los Del Rio|Macarena
-1997|Aqua|Barbie Girl
-1998|Cher|Believe
-1999|Lou Bega|Mambo No. 5
-2000|Anton feat. DJ Ötzi|Anton aus Tirol
-2000|Britney Spears|Oops!... I Did It Again
-2001|Kylie Minogue|Can't Get You Out of My Head
-2002|Eminem|Lose Yourself
-2003|OutKast|Hey Ya!
-2003|The White Stripes|Seven Nation Army
-2004|Juli|Perfekte Welle
-2005|Tokio Hotel|Durch den Monsun
-2006|Gnarls Barkley|Crazy
-2007|Rihanna|Umbrella
-2008|Peter Fox|Haus am See
-2009|The Black Eyed Peas|I Gotta Feeling
-2010|Lena|Satellite
-2011|Adele|Rolling in the Deep
-2012|PSY|Gangnam Style
-2013|Pharrell Williams|Happy
-2013|Helene Fischer|Atemlos durch die Nacht
-2014|Mark Ronson|Uptown Funk
-2015|Namika|Lieblingsmensch
-2016|The Chainsmokers|Closer
-2017|Ed Sheeran|Shape of You
-2018|Lady Gaga|Shallow
-2019|The Weeknd|Blinding Lights
-2020|Dua Lipa|Levitating
-2021|The Kid LAROI|Stay
-2022|Harry Styles|As It Was
-2023|Miley Cyrus|Flowers
-2024|Sabrina Carpenter|Espresso`.trim().split('\n').map(l => { const [y, a, t] = l.split('|'); return { y: +y, a, t }; });
+1958|Chuck Berry|Johnny B. Goode|r
+1961|Ben E. King|Stand by Me|p
+1963|The Ronettes|Be My Baby|p
+1964|The Kinks|You Really Got Me|r
+1965|The Rolling Stones|Satisfaction|r
+1965|The Who|My Generation|r
+1966|The Beach Boys|Good Vibrations|p
+1967|Louis Armstrong|What a Wonderful World|p
+1967|The Doors|Light My Fire|r
+1967|The Jimi Hendrix Experience|Purple Haze|r
+1968|The Beatles|Hey Jude|p
+1968|Steppenwolf|Born to Be Wild|r
+1969|David Bowie|Space Oddity|r
+1969|Creedence Clearwater Revival|Bad Moon Rising|r
+1970|The Jackson 5|I Want You Back|p
+1970|Black Sabbath|Paranoid|r
+1971|John Lennon|Imagine|p
+1971|Led Zeppelin|Black Dog|r
+1972|Stevie Wonder|Superstition|p
+1972|Deep Purple|Smoke on the Water|r
+1973|Roy Black|Schön ist es auf der Welt zu sein|pg
+1974|ABBA|Waterloo|p
+1975|Queen|Bohemian Rhapsody|r
+1975|Udo Jürgens|Griechischer Wein|pg
+1976|Boney M.|Daddy Cool|d
+1976|Eagles|Hotel California|r
+1977|Bee Gees|Stayin' Alive|d
+1977|Donna Summer|I Feel Love|d
+1978|Village People|Y.M.C.A.|d
+1978|Chic|Le Freak|d
+1979|Michael Jackson|Don't Stop 'Til You Get Enough|d
+1979|Sugarhill Gang|Rapper's Delight|h
+1979|Pink Floyd|Another Brick in the Wall|r
+1980|AC/DC|Back in Black|r
+1981|Soft Cell|Tainted Love|p
+1981|Trio|Da Da Da|pg
+1982|Nena|99 Luftballons|pg
+1982|Toto|Africa|r
+1982|Survivor|Eye of the Tiger|r
+1982|Grandmaster Flash|The Message|h
+1983|The Police|Every Breath You Take|r
+1983|Eurythmics|Sweet Dreams|p
+1983|Peter Schilling|Major Tom|pg
+1984|Wham!|Last Christmas|p
+1984|Alphaville|Forever Young|p
+1984|Herbert Grönemeyer|Männer|pg
+1985|a-ha|Take On Me|p
+1985|Falco|Rock Me Amadeus|pg
+1986|Europe|The Final Countdown|r
+1986|Run-DMC|Walk This Way|h
+1986|Bon Jovi|Livin' on a Prayer|r
+1987|Rick Astley|Never Gonna Give You Up|p
+1987|Whitney Houston|I Wanna Dance with Somebody|d
+1987|Guns N' Roses|Sweet Child O' Mine|r
+1988|Bobby McFerrin|Don't Worry Be Happy|p
+1989|Madonna|Like a Prayer|p
+1989|Technotronic|Pump Up the Jam|d
+1990|Vanilla Ice|Ice Ice Baby|h
+1990|MC Hammer|U Can't Touch This|h
+1990|Matthias Reim|Verdammt, ich lieb' dich|pg
+1990|Snap!|The Power|d
+1991|Nirvana|Smells Like Teen Spirit|r
+1991|Metallica|Enter Sandman|r
+1992|Die Fantastischen Vier|Die da|hg
+1992|House of Pain|Jump Around|h
+1992|Snap!|Rhythm Is a Dancer|d
+1993|Haddaway|What Is Love|d
+1993|4 Non Blondes|What's Up|r
+1993|Die Prinzen|Alles nur geklaut|pg
+1994|Mariah Carey|All I Want for Christmas Is You|p
+1994|The Cranberries|Zombie|r
+1994|Warren G|Regulate|h
+1994|Corona|The Rhythm of the Night|d
+1995|Coolio|Gangsta's Paradise|h
+1995|Oasis|Wonderwall|r
+1995|Scatman John|Scatman|d
+1996|Spice Girls|Wannabe|p
+1996|Los Del Rio|Macarena|d
+1996|Fugees|Killing Me Softly With His Song|h
+1996|Tic Tac Toe|Verpiss dich|pg
+1997|Aqua|Barbie Girl|p
+1997|Blur|Song 2|r
+1997|Will Smith|Men In Black|h
+1998|Cher|Believe|d
+1998|The Offspring|Pretty Fly|r
+1999|Lou Bega|Mambo No. 5|p
+1999|Eiffel 65|Blue|d
+1999|Eminem|My Name Is|h
+1999|Red Hot Chili Peppers|Californication|r
+1999|Absolute Beginner|Liebes Lied|hg
+2000|Anton feat. DJ Ötzi|Anton aus Tirol|pg
+2000|Britney Spears|Oops!... I Did It Again|p
+2000|OutKast|Ms. Jackson|h
+2000|Linkin Park|In the End|r
+2001|Kylie Minogue|Can't Get You Out of My Head|d
+2001|Daft Punk|One More Time|d
+2002|Eminem|Lose Yourself|h
+2002|Nelly|Hot In Herre|h
+2002|Herbert Grönemeyer|Mensch|pg
+2003|OutKast|Hey Ya!|p
+2003|The White Stripes|Seven Nation Army|r
+2003|50 Cent|In da Club|h
+2003|Wir sind Helden|Denkmal|rg
+2004|Juli|Perfekte Welle|rg
+2004|Green Day|American Idiot|r
+2004|Snoop Dogg|Drop It Like It's Hot|h
+2004|Usher|Yeah!|h
+2005|Tokio Hotel|Durch den Monsun|rg
+2005|Gorillaz|Feel Good Inc.|h
+2005|The Killers|Mr. Brightside|r
+2006|Gnarls Barkley|Crazy|p
+2006|Sportfreunde Stiller|54, 74, 90, 2006|rg
+2007|Rihanna|Umbrella|p
+2007|Kanye West|Stronger|h
+2008|Peter Fox|Haus am See|hg
+2008|Katy Perry|I Kissed a Girl|p
+2008|Kings of Leon|Sex on Fire|r
+2009|The Black Eyed Peas|I Gotta Feeling|d
+2009|Lady Gaga|Poker Face|p
+2009|Jay-Z|Empire State Of Mind|h
+2010|Lena|Satellite|p
+2010|Yolanda Be Cool|We No Speak Americano|d
+2010|Unheilig|Geboren um zu leben|rg
+2011|Adele|Rolling in the Deep|p
+2011|Avicii|Levels|d
+2011|Foo Fighters|Walk|r
+2011|Casper|So perfekt|hg
+2012|PSY|Gangnam Style|p
+2012|Macklemore|Thrift Shop|h
+2012|Die Toten Hosen|Tage wie diese|rg
+2012|Cro|Easy|hg
+2013|Pharrell Williams|Happy|p
+2013|Helene Fischer|Atemlos durch die Nacht|pg
+2013|Arctic Monkeys|Do I Wanna Know?|r
+2013|Avicii|Wake Me Up|d
+2014|Mark Ronson|Uptown Funk|p
+2014|Mark Forster|Au revoir|pg
+2015|Namika|Lieblingsmensch|pg
+2015|Major Lazer|Lean On|d
+2015|Twenty One Pilots|Stressed Out|r
+2016|The Chainsmokers|Closer|d
+2016|Drake|One Dance|h
+2016|AnnenMayKantereit|Pocahontas|rg
+2017|Ed Sheeran|Shape of You|p
+2017|Kendrick Lamar|HUMBLE.|h
+2017|Imagine Dragons|Believer|r
+2017|Luis Fonsi|Despacito|p
+2018|Lady Gaga|Shallow|p
+2018|Travis Scott|SICKO MODE|h
+2018|Capital Bra|One Night Stand|hg
+2019|The Weeknd|Blinding Lights|p
+2019|Apache 207|Roller|hg
+2019|Tones And I|Dance Monkey|d
+2019|Lil Nas X|Old Town Road|h
+2020|Dua Lipa|Levitating|d
+2020|Cardi B|WAP|h
+2020|Måneskin|Zitti e buoni|r
+2021|The Kid LAROI|Stay|p
+2021|Olivia Rodrigo|good 4 u|r
+2021|Lil Nas X|INDUSTRY BABY|h
+2022|Harry Styles|As It Was|p
+2022|Nina Chuba|Wildberry Lillet|hg
+2022|David Guetta|I'm Good|d
+2023|Miley Cyrus|Flowers|p
+2023|Udo Lindenberg|Komet|pg
+2023|Doja Cat|Paint The Town Red|h
+2024|Sabrina Carpenter|Espresso|p
+2024|Kendrick Lamar|Not Like Us|h
+2024|Linkin Park|The Emptiness Machine|r`.trim().split('\n').map(l => { const [y, a, t, g] = l.split('|'); return { y: +y, a, t, g }; });
+
+// Auswahl in der Lobby: Jahrzehnt und Genre werden kombiniert, leer heißt alles
+const DECADES = { alt: ['60er & 70er', s => s.y < 1980], 80: ['80er', s => s.y >= 1980 && s.y < 1990], 90: ['90er', s => s.y >= 1990 && s.y < 2000],
+  '00': ['2000er', s => s.y >= 2000 && s.y < 2010], 10: ['2010er', s => s.y >= 2010 && s.y < 2020], 20: ['2020er', s => s.y >= 2020] };
+const GENRES = { p: 'Pop', r: 'Rock', h: 'Hip-Hop', d: 'Dance', g: 'Deutsch' };
+const songPool = cats => {
+  const dec = cats.filter(c => DECADES[c]), gen = cats.filter(c => GENRES[c]);
+  return SONGS.filter(s => (!dec.length || dec.some(c => DECADES[c][1](s))) && (!gen.length || gen.some(c => s.g.includes(c))));
+};
