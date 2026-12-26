@@ -10,7 +10,7 @@ let yearGuess = '', peer, conn, isHost = false, code = '', S = null, V = null, p
 // Zieht aus der gewählten Kategorie, möglichst keinen Song, der schon in einem Zeitstrahl liegt
 const draw = () => {
   if (!bag.length) {
-    const pool = songPool(S.cats || []), used = new Set(S.players.flatMap(p => (p.line || []).map(x => x.t)));
+    const chosen = songPool(S.cats || []), pool = chosen.length ? chosen : SONGS, used = new Set(S.players.flatMap(p => (p.line || []).map(x => x.t)));
     const fresh = pool.filter(x => !used.has(x.t));
     bag = (fresh.length ? fresh : pool).map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   }
@@ -25,7 +25,7 @@ function host(name, tries = 0) {
   wait('Raum wird geöffnet …');
   peer = new Peer(PREFIX + code);
   peer.on('open', () => {
-    if (!S) S = { phase: 'lobby', goal: 8, cats: store('cats') || [], turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
+    if (!S) S = { phase: 'lobby', goal: 8, cats: store('cats') || [], wide: store('wide') ?? true, turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
     send();
   });
   peer.on('connection', c => {
@@ -47,7 +47,7 @@ function host(name, tries = 0) {
 // Alleine: kein Raum, 3 Leben
 function solo(name) {
   isHost = true; code = '';
-  S = { solo: true, phase: 'lobby', goal: 8, cats: store('cats') || [], turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
+  S = { solo: true, phase: 'lobby', goal: 8, cats: store('cats') || [], wide: store('wide') ?? true, turn: 0, players: [{ id: myId, name, online: true, line: [], coins: 2 }] };
   send();
 }
 
@@ -80,14 +80,17 @@ function nextTurn() {
 }
 
 async function nextSong(tries = 0) {
-  const song = draw(), job = S.job = (S.job || 0) + 1;
+  const job = S.job = (S.job || 0) + 1;
+  let song = S.wide ? null : draw();
   spPause();
   Object.assign(S, { song, uri: null, status: 'load', error: '' });
   send();
   try {
-    const uri = await spFind(song);
+    song ||= await randomSong(S.cats, new Set(S.players.flatMap(p => p.line.map(x => x.t)).concat(S.played ||= [])));
+    const uri = song.uri || await spFind(song);
     if (S.job !== job) return;
-    Object.assign(S, { uri, status: 'ready' });
+    S.played?.push(song.t);
+    Object.assign(S, { song, uri, status: 'ready' });
   } catch (e) {
     if (S.job !== job) return;
     if (e.message === 'Song nicht gefunden' && tries < 3) return nextSong(tries + 1);
@@ -118,8 +121,8 @@ function act(id, m) {
 
 // Titel und Jahr verlassen das Spielleiter-Handy erst bei der Auflösung
 function send() {
-  const { cats, exact, solo, lives, over, phase, goal, turn, active, status, error, hit, bonus, winner } = S;
-  const view = { cats, exact, solo, lives, over, phase, goal, turn, active, status, error, hit, bonus, winner, song: phase === 'result' ? S.song : null,
+  const { wide, cats, exact, solo, lives, over, phase, goal, turn, active, status, error, hit, bonus, winner } = S;
+  const view = { wide, cats, exact, solo, lives, over, phase, goal, turn, active, status, error, hit, bonus, winner, song: phase === 'result' ? S.song : null,
     players: S.players.map(({ id, name, online, line, coins }) => ({ id, name, online, line, coins })) };
   for (const p of S.players) if (p.conn?.open && p.online) p.conn.send({ t: 'state', v: view });
   V = view; render();
@@ -219,12 +222,14 @@ function render() {
 const MIN_SONGS = 12;
 const catPanel = () => {
   const n = songPool(V.cats).length, chip = ([id, label]) => `<button data-cat="${id}" class="${V.cats.includes(id) ? 'on' : ''}">${label}</button>`;
-  return `<div class="panel"><h3>Musik</h3><p class="mute">Nichts gewählt = alles.</p>
+  return `<div class="panel"><h3>Musik</h3><div class="row"><button data-wide="1" class="${V.wide ? 'on' : ''}">Ganz Spotify</button><button data-wide="" class="${V.wide ? '' : 'on'}">Feste Liste</button></div>
+    <p class="mute">Nichts gewählt = alles.</p>
     <div class="chips">${Object.entries(DECADES).map(([k, v]) => chip([k, v[0]])).join('')}</div>
     <div class="chips">${Object.entries(GENRES).map(chip).join('')}</div>
-    <p class="mute">${n} Songs${n < MIN_SONGS ? ' – zu wenige, bitte mehr auswählen' : ''}</p></div>`;
+    ${V.wide ? '' : `<p class="mute">${n} Songs${n < MIN_SONGS ? ' – zu wenige, bitte mehr auswählen' : ''}</p>`}</div>`;
 };
-const bindCats = () => on('[data-cat]', e => {
+const tooFew = () => !V.wide && songPool(V.cats).length < MIN_SONGS;
+const bindCats = () => on('[data-wide]', e => { S.wide = !!e.dataset.wide; store('wide', S.wide); send(); }) || on('[data-cat]', e => {
   const c = e.dataset.cat;
   S.cats = S.cats.includes(c) ? S.cats.filter(x => x !== c) : [...S.cats, c];
   store('cats', S.cats); send();
@@ -235,7 +240,7 @@ function lobby() {
     app.innerHTML = `<h1>Plattenzeit</h1><p class="mute">Solo: 3 Leben. Deine Bestleistung: ${store('best') || 0} Karten.</p>
       <div class="panel"><h3>So viele Karten sind das Ziel</h3><div class="row">${[5, 10, 15].map(n => `<button data-goal="${n}" class="${V.goal === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       ${catPanel()}
-      <button class="main" id="start" ${songPool(V.cats).length < MIN_SONGS ? 'disabled' : ''}>Spiel starten</button><button class="link" id="back">Zurück</button>`;
+      <button class="main" id="start" ${tooFew() ? 'disabled' : ''}>Spiel starten</button><button class="link" id="back">Zurück</button>`;
     on('[data-goal]', e => { S.goal = +e.dataset.goal; send(); });
     on('#start', start);
     on('#back', () => home());
@@ -249,7 +254,7 @@ function lobby() {
     ${scores()}
     ${isHost ? `<div class="panel"><h3>Wer zuerst so viele Karten hat, gewinnt</h3><div class="row">${[5, 8, 10].map(n => `<button data-goal="${n}" class="${V.goal === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       ${catPanel()}
-      <button class="main" id="start" ${V.players.length < 2 || songPool(V.cats).length < MIN_SONGS ? 'disabled' : ''}>${V.players.length < 2 ? 'Warte auf Mitspieler …' : 'Spiel starten'}</button>
+      <button class="main" id="start" ${V.players.length < 2 || tooFew() ? 'disabled' : ''}>${V.players.length < 2 ? 'Warte auf Mitspieler …' : 'Spiel starten'}</button>
       ${V.players.length < 2 ? '<button class="hot" id="alone">Alleine spielen</button>' : ''}
       <button class="link" id="leave">Zurück zur Startseite</button>
       <p class="mute center">Lass diese Seite offen. Die Musik läuft über deine Spotify-App.</p>` : ''}`;
