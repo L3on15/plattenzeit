@@ -225,9 +225,13 @@ function lobby() {
     ${scores()}
     ${isHost ? `<div class="panel"><h3>Wer zuerst so viele Karten hat, gewinnt</h3><div class="row">${[5, 8, 10].map(n => `<button data-goal="${n}" class="${V.goal === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <button class="main" id="start" ${V.players.length < 2 ? 'disabled' : ''}>${V.players.length < 2 ? 'Warte auf Mitspieler …' : 'Spiel starten'}</button>
+      ${V.players.length < 2 ? '<button class="hot" id="alone">Alleine spielen</button>' : ''}
+      <button class="link" id="leave">Zurück zur Startseite</button>
       <p class="mute center">Lass diese Seite offen. Die Musik läuft über deine Spotify-App.</p>` : ''}`;
   on('[data-goal]', e => { S.goal = +e.dataset.goal; send(); });
   on('#start', start);
+  on('#alone', () => { const n = V.players[0].name; home(); solo(n); });
+  on('#leave', () => { if (V.players.length < 2 || confirm('Raum wirklich schließen?')) home(); });
   on('#share', e => navigator.share ? navigator.share({ title: 'Plattenzeit', url }).catch(() => {}) : navigator.clipboard?.writeText(url).then(() => e.textContent = 'Link kopiert'));
 }
 
