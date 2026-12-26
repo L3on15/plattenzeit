@@ -26,7 +26,8 @@ async function randomSong(cats, used) {
   for (let tries = 0; tries < 6; tries++) {
     const [from, to] = DECADE_YEARS[rnd(decades.length ? decades : Object.keys(DECADE_YEARS))];
     const year = from + (Math.random() * (to - from + 1) | 0);
-    const q = `year:${year}` + (genres.length ? ` genre:"${SPOTIFY_GENRES[rnd(genres)]}"` : '');
+    const genre = genres.length ? rnd(genres) : null;
+    const q = genre === 'r' ? `artist:"${rnd(ROCK_BANDS)}"` : `year:${year}` + (genre ? ` genre:"${SPOTIFY_GENRES[genre]}"` : '');
     // Nur die ersten Treffer: dort stehen die bekannteren Songs
     const res = await spApi(`/search?type=track&limit=10&q=${encodeURIComponent(q)}`);
     const hits = res.tracks.items.filter(t => t && !used.has(plain(t.name)) && !/karaoke|tribute|cover version/i.test(`${t.name} ${t.album.name}`));
