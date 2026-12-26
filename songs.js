@@ -112,11 +112,13 @@ const SONGS = `
 1991|R.E.M.|Losing My Religion|p
 1991|Guns N' Roses|November Rain|r
 1991|Red Hot Chili Peppers|Under the Bridge|r
+1991|Pearl Jam|Alive|r
 1992|Die Fantastischen Vier|Die da|hg
 1992|House of Pain|Jump Around|h
 1992|Snap!|Rhythm Is a Dancer|d
 1992|Whitney Houston|I Will Always Love You|p
 1992|Bon Jovi|Keep the Faith|r
+1992|Metallica|Nothing Else Matters|r
 1993|Haddaway|What Is Love|d
 1993|4 Non Blondes|What's Up|p
 1993|Die Prinzen|Alles nur geklaut|pg
@@ -125,6 +127,7 @@ const SONGS = `
 1994|The Cranberries|Zombie|p
 1994|Warren G|Regulate|h
 1994|Corona|The Rhythm of the Night|d
+1994|Green Day|Basket Case|r
 1995|Coolio|Gangsta's Paradise|h
 1995|Oasis|Wonderwall|p
 1995|Scatman John|Scatman|d
@@ -134,12 +137,14 @@ const SONGS = `
 1996|Tic Tac Toe|Verpiss dich|pg
 1996|Backstreet Boys|Everybody|p
 1996|No Doubt|Don't Speak|p
+1996|Metallica|Until It Sleeps|r
 1997|Aqua|Barbie Girl|p
 1997|Blur|Song 2|p
 1997|Will Smith|Men In Black|h
 1997|Elton John|Candle in the Wind|p
 1997|The Verve|Bitter Sweet Symphony|p
 1997|Foo Fighters|Everlong|r
+1997|Green Day|Good Riddance|r
 1998|Cher|Believe|d
 1998|The Offspring|Pretty Fly|r
 1998|Britney Spears|...Baby One More Time|p
@@ -156,6 +161,7 @@ const SONGS = `
 2000|Linkin Park|In the End|r
 2000|Bon Jovi|It's My Life|r
 2000|Nickelback|How You Remind Me|r
+2000|Linkin Park|One Step Closer|r
 2001|Kylie Minogue|Can't Get You Out of My Head|d
 2001|Daft Punk|One More Time|d
 2001|Shakira|Whenever, Wherever|p
@@ -163,6 +169,7 @@ const SONGS = `
 2002|Nelly|Hot In Herre|h
 2002|Herbert Grönemeyer|Mensch|pg
 2002|Avril Lavigne|Complicated|p
+2002|Foo Fighters|All My Life|r
 2003|OutKast|Hey Ya!|p
 2003|The White Stripes|Seven Nation Army|r
 2003|50 Cent|In da Club|h
@@ -173,6 +180,7 @@ const SONGS = `
 2004|Snoop Dogg|Drop It Like It's Hot|h
 2004|Usher|Yeah!|h
 2004|O-Zone|Dragostea din tei|d
+2004|Velvet Revolver|Slither|r
 2005|Tokio Hotel|Durch den Monsun|g
 2005|Gorillaz|Feel Good Inc.|h
 2005|The Killers|Mr. Brightside|p
@@ -180,57 +188,73 @@ const SONGS = `
 2006|Gnarls Barkley|Crazy|p
 2006|Sportfreunde Stiller|54, 74, 90, 2006|g
 2006|Shakira|Hips Don't Lie|p
+2006|Red Hot Chili Peppers|Dani California|r
 2007|Rihanna|Umbrella|p
 2007|Kanye West|Stronger|h
 2007|Timbaland|Apologize|p
+2007|Foo Fighters|The Pretender|r
 2008|Peter Fox|Haus am See|hg
 2008|Katy Perry|I Kissed a Girl|p
 2008|Kings of Leon|Sex on Fire|p
 2008|Coldplay|Viva la Vida|p
+2008|AC/DC|Rock 'n' Roll Train|r
+2008|Metallica|The Day That Never Comes|r
 2009|The Black Eyed Peas|I Gotta Feeling|d
 2009|Lady Gaga|Poker Face|p
 2009|Jay-Z|Empire State Of Mind|h
+2009|Green Day|21 Guns|r
 2010|Lena|Satellite|p
 2010|Yolanda Be Cool|We No Speak Americano|d
 2010|Unheilig|Geboren um zu leben|g
 2010|Shakira|Waka Waka|p
+2010|Linkin Park|Waiting for the End|r
 2011|Adele|Rolling in the Deep|p
 2011|Avicii|Levels|d
 2011|Foo Fighters|Walk|r
 2011|Casper|So perfekt|hg
 2011|LMFAO|Party Rock Anthem|d
 2011|Gotye|Somebody That I Used to Know|p
+2011|Red Hot Chili Peppers|The Adventures of Rain Dance Maggie|r
 2012|PSY|Gangnam Style|p
 2012|Macklemore|Thrift Shop|h
 2012|Die Toten Hosen|Tage wie diese|rg
 2012|Cro|Easy|hg
 2012|Carly Rae Jepsen|Call Me Maybe|p
+2012|Muse|Madness|r
 2013|Pharrell Williams|Happy|p
 2013|Helene Fischer|Atemlos durch die Nacht|pg
 2013|Arctic Monkeys|Do I Wanna Know?|p
 2013|Avicii|Wake Me Up|d
 2013|Passenger|Let Her Go|p
+2013|Bon Jovi|Because We Can|r
 2014|Mark Ronson|Uptown Funk|p
 2014|Mark Forster|Au revoir|pg
 2014|Taylor Swift|Shake It Off|p
+2014|AC/DC|Play Ball|r
+2014|Foo Fighters|Something from Nothing|r
 2015|Namika|Lieblingsmensch|pg
 2015|Major Lazer|Lean On|d
 2015|Twenty One Pilots|Stressed Out|p
 2015|Adele|Hello|p
 2015|Justin Bieber|Sorry|p
+2015|Iron Maiden|Speed of Light|r
 2016|The Chainsmokers|Closer|d
 2016|Drake|One Dance|h
 2016|AnnenMayKantereit|Pocahontas|g
 2016|Sia|Cheap Thrills|p
+2016|Metallica|Hardwired|r
 2017|Ed Sheeran|Shape of You|p
 2017|Kendrick Lamar|HUMBLE.|h
 2017|Imagine Dragons|Believer|p
 2017|Luis Fonsi|Despacito|p
 2017|Camila Cabello|Havana|p
+2017|Foo Fighters|Run|r
+2017|Linkin Park|Heavy|r
 2018|Lady Gaga|Shallow|p
 2018|Travis Scott|SICKO MODE|h
 2018|Capital Bra|One Night Stand|hg
 2018|Post Malone|Better Now|h
+2018|Muse|Pressure|r
 2019|The Weeknd|Blinding Lights|p
 2019|Apache 207|Roller|hg
 2019|Tones And I|Dance Monkey|d
@@ -240,20 +264,33 @@ const SONGS = `
 2020|Cardi B|WAP|h
 2020|Måneskin|Zitti e buoni|p
 2020|Master KG|Jerusalema|d
+2020|AC/DC|Shot in the Dark|r
+2020|Bon Jovi|Limitless|r
+2020|Foo Fighters|Shame Shame|r
+2020|Green Day|Oh Yeah!|r
 2021|The Kid LAROI|Stay|p
 2021|Olivia Rodrigo|good 4 u|p
 2021|Lil Nas X|INDUSTRY BABY|h
 2021|Ed Sheeran|Bad Habits|p
+2021|Iron Maiden|The Writing on the Wall|r
+2021|Guns N' Roses|Absurd|r
 2022|Harry Styles|As It Was|p
 2022|Nina Chuba|Wildberry Lillet|hg
 2022|David Guetta|I'm Good|d
 2022|Lizzo|About Damn Time|d
+2022|Red Hot Chili Peppers|Black Summer|r
+2022|Muse|Won't Stand Down|r
 2023|Miley Cyrus|Flowers|p
 2023|Udo Lindenberg|Komet|pg
 2023|Doja Cat|Paint The Town Red|h
+2023|Metallica|Lux Æterna|r
+2023|The Rolling Stones|Angry|r
+2023|Foo Fighters|Rescued|r
 2024|Sabrina Carpenter|Espresso|p
 2024|Kendrick Lamar|Not Like Us|h
-2024|Linkin Park|The Emptiness Machine|r`.trim().split('\n').map(l => { const [y, a, t, g] = l.split('|'); return { y: +y, a, t, g }; });
+2024|Linkin Park|The Emptiness Machine|r
+2024|Green Day|The American Dream Is Killing Me|r
+2024|Pearl Jam|Dark Matter|r`.trim().split('\n').map(l => { const [y, a, t, g] = l.split('|'); return { y: +y, a, t, g }; });
 
 // Auswahl in der Lobby: Jahrzehnt und Genre werden kombiniert, leer heißt alles
 const DECADES = { alt: ['60er & 70er', s => s.y < 1980], 80: ['80er', s => s.y >= 1980 && s.y < 1990], 90: ['90er', s => s.y >= 1990 && s.y < 2000],
@@ -265,4 +302,4 @@ const songPool = cats => {
 };
 
 // Für „Rock“ im ganzen Katalog wird gezielt nach diesen Bands gesucht
-const ROCK_BANDS = ['AC/DC', 'Aerosmith', 'Alice Cooper', 'Black Sabbath', 'Bon Jovi', 'Boston', 'Bruce Springsteen', 'Creedence Clearwater Revival', 'Deep Purple', 'Def Leppard', 'Die Toten Hosen', 'Die Ärzte', 'Eagles', 'Europe', 'Foo Fighters', 'Foreigner', 'Free', 'Green Day', 'Guns N\' Roses', 'Iron Maiden', 'Journey', 'Kiss', 'Led Zeppelin', 'Linkin Park', 'Lynyrd Skynyrd', 'Metallica', 'Motörhead', 'Nickelback', 'Nirvana', 'Pink Floyd', 'Queen', 'Red Hot Chili Peppers', 'Scorpions', 'Status Quo', 'Steppenwolf', 'Survivor', 'The Doors', 'The Jimi Hendrix Experience', 'The Kinks', 'The Offspring', 'The Rolling Stones', 'The White Stripes', 'The Who', 'Twisted Sister', 'U2', 'Van Halen', 'Whitesnake', 'ZZ Top'];
+const ROCK_BANDS = ['Velvet Revolver', 'Pearl Jam', 'Muse', 'AC/DC', 'Aerosmith', 'Alice Cooper', 'Black Sabbath', 'Bon Jovi', 'Boston', 'Bruce Springsteen', 'Creedence Clearwater Revival', 'Deep Purple', 'Def Leppard', 'Die Toten Hosen', 'Die Ärzte', 'Eagles', 'Europe', 'Foo Fighters', 'Foreigner', 'Free', 'Green Day', 'Guns N\' Roses', 'Iron Maiden', 'Journey', 'Kiss', 'Led Zeppelin', 'Linkin Park', 'Lynyrd Skynyrd', 'Metallica', 'Motörhead', 'Nickelback', 'Nirvana', 'Pink Floyd', 'Queen', 'Red Hot Chili Peppers', 'Scorpions', 'Status Quo', 'Steppenwolf', 'Survivor', 'The Doors', 'The Jimi Hendrix Experience', 'The Kinks', 'The Offspring', 'The Rolling Stones', 'The White Stripes', 'The Who', 'Twisted Sister', 'U2', 'Van Halen', 'Whitesnake', 'ZZ Top'];
