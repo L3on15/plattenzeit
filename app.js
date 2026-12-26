@@ -195,7 +195,7 @@ function render() {
   const p = V.players.find(x => x.id === V.active), mine = V.active === myId, name = esc(p.name);
   const open = mine && V.phase === 'listen' && V.status === 'ready';
   // Die Liste ist intern aufsteigend, angezeigt wird sie umgekehrt: neu oben, alt unten
-  const where = i => { const old = p.line[i - 1]?.y, young = p.line[i]?.y; return young === undefined ? `neuer als ${old}` : old === undefined ? `älter als ${young}` : `zwischen ${old} und ${young}`; };
+  const where = i => { const old = p.line[i - 1]?.y, young = p.line[i]?.y; return young === undefined ? `neuer als ${old}` : old === undefined ? `älter als ${young}` : old === young ? `auch ${old}` : `zwischen ${old} und ${young}`; };
   const slot = i => open ? `<button class="slot ${pick === i ? 'on' : ''}" data-slot="${i}">${pick === i ? 'Hierhin: ' : '+ '}${where(i)}</button>` : '';
   const card = s => `<div class="card ${s.t === V.song?.t ? 'new' : ''}"><b>${s.y}</b><span>${esc(s.t)}<small>${esc(s.a)}</small></span></div>`;
   const status = { load: 'Platte wird aufgelegt …', ready: mine ? 'Hör hin und tippe auf die passende Lücke.' : `${name} hört und überlegt.`, fail: esc(V.error) }[V.status];
